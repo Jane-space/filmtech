@@ -52,6 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 VALUES (:name, :description, :price, :quantity, :category, :image_path)";
 
         // Use a prepared statement for security
+         $image_path_to_db = 'uploads/' . $uniqueFileName;
         if($stmt = $pdo->prepare($sql)){
             // Bind variables to the prepared statement as parameters
             $stmt->bindParam(":name", $name, PDO::PARAM_STR);
@@ -59,8 +60,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $stmt->bindParam(":price", $price, PDO::PARAM_STR);
             $stmt->bindParam(":quantity", $quantity, PDO::PARAM_INT);
             $stmt->bindParam(":category", $category, PDO::PARAM_STR);
-            $stmt->bindParam(":image_path", $uniqueFileName, PDO::PARAM_STR); // Save unique filename
-
+           
+$stmt->bindParam(":image_path", $image_path_to_db, PDO::PARAM_STR); // Save the full relative path
             // Attempt to execute the prepared statement
             if($stmt->execute()){
                 // Records created successfully

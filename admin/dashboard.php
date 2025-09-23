@@ -1,24 +1,41 @@
 <?php
 session_start();
-if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
+// Check for both old and new session variable names for compatibility
+if ((!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) && 
+    (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true)) {
+    header("Location: login.php");
+    exit();
+}
+
+// Also check if user has admin role
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     header("Location: login.php");
     exit();
 }
 
 // Include database connection for real stats
-require_once '../includes/db_connection.php';
+require_once '../includes/config.php';
 
-// Get real statistics
-$total_products = $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
-// For now, using placeholders for orders and customers until you create those tables
+// Get real statistics using mysqli
+$product_result = $conn->query("SELECT COUNT(*) as count FROM products");
+$total_products = $product_result ? $product_result->fetch_assoc()['count'] : 0;
+
+// Get user count from users table
+$user_result = $conn->query("SELECT COUNT(*) as count FROM users WHERE role = 'customer'");
+$total_customers = $user_result ? $user_result->fetch_assoc()['count'] : 0;
+
+// For now, using placeholder for orders until you create that table
 $total_orders = 18; // Placeholder - you'll replace this later
-$total_customers = 127; // Placeholder - you'll replace this later
 
-// Get recent activities
+// Get recent activities using mysqli
 $activities_sql = "SELECT * FROM activities ORDER BY created_at DESC LIMIT 5";
-$activities_stmt = $pdo->prepare($activities_sql);
-$activities_stmt->execute();
-$recent_activities = $activities_stmt->fetchAll(PDO::FETCH_ASSOC);
+$activities_result = $conn->query($activities_sql);
+$recent_activities = [];
+if ($activities_result && $activities_result->num_rows > 0) {
+    while ($row = $activities_result->fetch_assoc()) {
+        $recent_activities[] = $row;
+    }
+}
 
 // Function to format activity text
 function format_activity($activity) {

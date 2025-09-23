@@ -1,9 +1,13 @@
 <?php
 session_start();
-// Redirect if already logged in
-if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true) {
-    header("Location: dashboard.php");
-    exit();
+// Redirect if already logged in as admin
+if ((isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true) || 
+    (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true)) {
+    // Check if user has admin role
+    if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
+        header("Location: dashboard.php");
+        exit();
+    }
 }
 ?>
 

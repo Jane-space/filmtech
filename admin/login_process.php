@@ -3,7 +3,7 @@
 session_start();
 
 // Include the database connection
-require_once '../includes/db_connection.php';
+require_once '../includes/config.php';
 
 // Check if the form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -14,22 +14,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // 2. Check credentials against the database
     try {
-        $sql = "SELECT id, username, password FROM users WHERE username = :username";
-        $stmt = $pdo->prepare($sql);
-        $stmt->bindParam(":username", $username, PDO::PARAM_STR);
+        $sql = "SELECT id, username, password, role FROM users WHERE username = ? AND role = 'admin' AND is_active = 1";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("s", $username);
         $stmt->execute();
+        $result = $stmt->get_result();
 
-        // Check if user exists
-        if ($stmt->rowCount() == 1) {
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        // Check if admin user exists
+        if ($result->num_rows == 1) {
+            $user = $result->fetch_assoc();
             
-            // 3. Verify the password - TEMPORARY BYPASS FOR TESTING
-            // This allows both hashed passwords and the plain text "admin123"
-            if ($password === "admin123" || password_verify($password, $user['password'])) {
+            // 3. Verify the password
+            if (password_verify($password, $user['password'])) {
                 // Login successful!
                 $_SESSION['loggedin'] = true;
+                $_SESSION['logged_in'] = true;
                 $_SESSION['username'] = $user['username'];
                 $_SESSION['user_id'] = $user['id'];
+                $_SESSION['role'] = 'admin';
                 
                 // Log the login activity
                 if (function_exists('log_activity')) {
@@ -51,10 +53,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $error_message = "Invalid username or password.";
             }
         } else {
-            // User doesn't exist
+            // User doesn't exist or is not an admin
             $error_message = "Invalid username or password.";
         }
-    } catch (PDOException $e) {
+    } catch (Exception $e) {
         $error_message = "Database error: " . $e->getMessage();
     }
 } else {
