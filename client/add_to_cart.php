@@ -1,4 +1,5 @@
 <?php
+
 // client/add_to_cart.php
 session_start();
 include '../includes/config.php';

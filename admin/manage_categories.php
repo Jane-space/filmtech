@@ -17,9 +17,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['add_category'])) {
     $category_description = trim($_POST['category_description']);
 
     try {
-        $sql = "INSERT INTO categories (name, description) VALUES (:name, :description)";
+        $sql = "INSERT INTO categories (category_name, description) VALUES (:category_name, :description)";
         $stmt = $pdo->prepare($sql);
-        $stmt->bindParam(":name", $category_name, PDO::PARAM_STR);
+        $stmt->bindParam(":category_name", $category_name, PDO::PARAM_STR);
         $stmt->bindParam(":description", $category_description, PDO::PARAM_STR);
         
         if ($stmt->execute()) {
@@ -74,7 +74,7 @@ if (isset($_GET['delete_id'])) {
 }
 
 // Get all categories
-$categories_sql = "SELECT * FROM categories ORDER BY name";
+$categories_sql = "SELECT * FROM categories ORDER BY category_name";
 $categories_stmt = $pdo->prepare($categories_sql);
 $categories_stmt->execute();
 $categories = $categories_stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -163,12 +163,12 @@ $categories = $categories_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <?php foreach ($categories as $category): ?>
                                     <div class="list-group-item d-flex justify-content-between align-items-center">
                                         <div>
-                                            <strong><?php echo htmlspecialchars($category['name']); ?></strong>
+                                            <strong><?php echo htmlspecialchars($category['category_name']); ?></strong>
                                             <?php if (!empty($category['description'])): ?>
                                                 <br><small class="text-muted"><?php echo htmlspecialchars($category['description']); ?></small>
                                             <?php endif; ?>
                                         </div>
-                                        <a href="manage_categories.php?delete_id=<?php echo $category['id']; ?>" 
+                                        <a href="manage_categories.php?delete_id=<?php echo $category['category_id']; ?>" 
                                            class="btn btn-sm btn-danger" 
                                            onclick="return confirm('Are you sure you want to delete this category?')">
                                             <i class="fas fa-trash"></i>

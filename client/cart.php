@@ -2,6 +2,36 @@
 // cart.php - Updated to connect with checkout
 session_start();
 include '../includes/config.php';
+// Handle Add to Cart
+if (isset($_POST['add_to_cart'])) {
+    $product_id = $_POST['product_id'];
+    $product_name = $_POST['product_name'];
+    $product_price = $_POST['product_price'];
+    $product_image = $_POST['product_image'];
+    $quantity = $_POST['quantity'];
+
+    if (!isset($_SESSION['cart'])) {
+        $_SESSION['cart'] = [];
+    }
+
+    // If product already in cart, increase quantity
+    if (isset($_SESSION['cart'][$product_id])) {
+        $_SESSION['cart'][$product_id]['quantity'] += $quantity;
+    } else {
+        // Add new product
+        $_SESSION['cart'][$product_id] = [
+            'id'  => $product_id,
+            'name' => $product_name,
+            'price' => $product_price,
+            'image' => $product_image,
+            'quantity' => $quantity
+        ];
+    }
+
+    $_SESSION['message'] = "$product_name added to cart!";
+    header("Location: cart.php");
+    exit;
+}
 
 // Handle remove from cart
 if (isset($_GET['remove'])) {

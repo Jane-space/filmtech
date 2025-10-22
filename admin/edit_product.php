@@ -22,7 +22,7 @@ $product_id = $_GET['id'];
 
 // Fetch the existing product data from the database
 try {
-    $sql = "SELECT name, description, price, quantity, category_id, image_path FROM products WHERE id = :id";
+    $sql = "SELECT name, description, price, quantity, category_id, category_name, image_path FROM products WHERE id = :id";
     $stmt = $pdo->prepare($sql);
     $stmt->bindParam(':id', $product_id, PDO::PARAM_INT);
     $stmt->execute();
@@ -35,7 +35,7 @@ try {
         $description = $product['description'];
         $price = $product['price'];
         $quantity = $product['quantity'];
-        $category = $product['category_id'];
+        $category = $product['category_name'] ?? '';
         $current_image = $product['image_path'];
     } else {
         die("Error: Product not found.");
@@ -83,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Update the database
     try {
-        $sql = "UPDATE products SET name = :name, description = :description, price = :price, quantity = :quantity, category_id = :category, image_path = :image_path WHERE id = :id";
+        $sql = "UPDATE products SET name = :name, description = :description, price = :price, quantity = :quantity, category_name = :category, image_path = :image_path WHERE id = :id";
 
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(":name", $name, PDO::PARAM_STR);
@@ -115,7 +115,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Product - FILMTECH</title>
+    <title>Edit Product - FIMTECH</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome Icons -->
@@ -130,7 +130,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <nav class="navbar tech-nav navbar-expand-lg navbar-dark sticky-top">
         <div class="container">
             <a class="navbar-brand console-title" href="dashboard.php">
-                <i class="fas fa-terminal me-2"></i>FILMTECH
+                <i class="fas fa-terminal me-2"></i>FIMTECH
             </a>
             <div class="navbar-nav ms-auto">
                 <span class="navbar-text me-3">Welcome, <span class="text-info"><?php echo $_SESSION['username']; ?></span></span>
@@ -176,16 +176,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                         <option value="">-- Select Category --</option>
                                         <?php
                                         // Fetch categories from database
-                                        $cat_sql = "SELECT * FROM categories ORDER BY name";
+                                        $cat_sql = "SELECT * FROM categories ORDER BY category_name";
                                         $cat_stmt = $pdo->prepare($cat_sql);
                                         $cat_stmt->execute();
                                         $categories = $cat_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         
                                         foreach ($categories as $cat):
                                         ?>
-                                            <option value="<?php echo $cat['id']; ?>" 
-                                                    <?php echo ($category == $cat['id']) ? 'selected' : ''; ?>>
-                                                <?php echo htmlspecialchars($cat['name']); ?>
+                                            <option value="<?php echo $cat['category_name']; ?>" 
+                                                    <?php echo ($category == $cat['category_name']) ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars($cat['category_name']); ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>

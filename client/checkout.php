@@ -65,32 +65,32 @@ if (isset($_POST['place_order'])) {
             $order_id = $stmt->insert_id;
 
             // Save order items
-            foreach ($_SESSION['cart'] as $item) {
-                $item_query = "INSERT INTO order_items (order_id, product_id, product_name, quantity, price) 
-                               VALUES (?, ?, ?, ?, ?)";
-                $item_stmt = $conn->prepare($item_query);
-                $item_stmt->bind_param("iisid", 
-                    $order_id, $item['id'], $item['name'], $item['quantity'], $item['price']
-                );
-                $item_stmt->execute();
-            }
+foreach ($_SESSION['cart'] as $product_id => $item) {  // ✅ use $product_id as key
+    $item_query = "INSERT INTO order_items (order_id, product_id, product_name, quantity, price) 
+                   VALUES (?, ?, ?, ?, ?)";
+    $item_stmt = $conn->prepare($item_query);
+    $item_stmt->bind_param("iisid", 
+        $order_id, $product_id, $item['name'], $item['quantity'], $item['price']
+    );
+    $item_stmt->execute();
+}
 
             // IntaSend payment init
             try {
                 $api_ref = "ORDER-" . $order_id;
                 if ($_POST['payment_method'] === 'mpesa') {
                     // Trigger M-Pesa STK Push
-                    $mpesaClient->create([
-                        "amount"       => $grand_total,
-                        "currency"     => "KES",
-                        "payment_method"=> "mpesa",
-                        "phone"        => $_POST['phone'],
-                        "email"        => $_POST['email'],
-                        "first_name"   => $_POST['first_name'],
-                        "last_name"    => $_POST['last_name'],
-                        "api_ref"      => $api_ref,
-                        "callback_url" => "https://yourdomain.com/callback.php"
-                    ]);
+                 $response = $mpesaClient->create("mpesa-stk-push", [
+    "amount"       => $grand_total,
+    "currency"     => "KES",
+    "phone_number" => $_POST['phone'],   // ✅ correct field name
+    "email"        => $_POST['email'],
+    "first_name"   => $_POST['first_name'],
+    "last_name"    => $_POST['last_name'],
+    "api_ref"      => $api_ref,
+    "callback_url" => "http://localhost/filmtech101/client/Home.php"
+]);
+
                 } else {
                     $mpesaClient->create([
                         "amount"   => $grand_total,

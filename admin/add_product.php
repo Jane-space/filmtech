@@ -1,4 +1,9 @@
 <?php
+// DEBUGGING - Add at the very top
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// ... rest of your code 
 // SECURITY CHECK - Add this to the VERY TOP of the file
 session_start();
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
@@ -48,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // File uploaded successfully, now insert into database
 
         // Prepare an SQL INSERT statement (prevents SQL injection)
-        $sql = "INSERT INTO products (name, description, price, quantity, category_id, image_path) 
+        $sql = "INSERT INTO products (name, description, price, quantity, category_name, image_path) 
                 VALUES (:name, :description, :price, :quantity, :category, :image_path)";
 
         // Use a prepared statement for security
@@ -57,9 +62,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             // Bind variables to the prepared statement as parameters
             $stmt->bindParam(":name", $name, PDO::PARAM_STR);
             $stmt->bindParam(":description", $description, PDO::PARAM_STR);
-            $stmt->bindParam(":price", $price, PDO::PARAM_STR);
+            $stmt->bindParam(":price", $price, PDO::PARAM_INT);
             $stmt->bindParam(":quantity", $quantity, PDO::PARAM_INT);
             $stmt->bindParam(":category", $category, PDO::PARAM_STR);
+        //  $stmt->bindParam(":category_id", $category_id, PDO::PARAM_STR);
            
 $stmt->bindParam(":image_path", $image_path_to_db, PDO::PARAM_STR); // Save the full relative path
             // Attempt to execute the prepared statement
@@ -94,7 +100,7 @@ $stmt->bindParam(":image_path", $image_path_to_db, PDO::PARAM_STR); // Save the 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add New Product - TechShop Console</title>
+    <title>Add New Product </title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome Icons -->
@@ -173,16 +179,16 @@ $stmt->bindParam(":image_path", $image_path_to_db, PDO::PARAM_STR); // Save the 
                                         <option value="">-- Select Category --</option>
                                         <?php
                                         // Fetch categories from database
-                                        $cat_sql = "SELECT * FROM categories ORDER BY name";
+                                        $cat_sql = "SELECT * FROM categories ORDER BY category_name";
                                         $cat_stmt = $pdo->prepare($cat_sql);
                                         $cat_stmt->execute();
                                         $categories = $cat_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         
                                         foreach ($categories as $cat):
                                         ?>
-                                            <option value="<?php echo $cat['id']; ?>" 
-                                                    <?php echo ($category == $cat['id']) ? 'selected' : ''; ?>>
-                                                <?php echo htmlspecialchars($cat['name']); ?>
+                                            <option value="<?php echo $cat['category_name']; ?>" 
+                                                 <?php echo ($category == $cat['category_name']) ? 'selected' : ''; ?>>
+                                               <?php echo htmlspecialchars($cat['category_name']); ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>

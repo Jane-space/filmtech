@@ -10,9 +10,9 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
 require_once '../includes/db_connection.php';
 
 // Prepare a SELECT SQL query to get all products with category names
-$sql = "SELECT p.*, c.name as category_name 
+$sql = "SELECT p.*, c.category_name as category_name 
         FROM products p 
-        LEFT JOIN categories c ON p.category_id = c.id 
+        LEFT JOIN categories c ON p.category_name = c.category_name
         ORDER BY p.created_at DESC";
 $stmt = $pdo->prepare($sql);
 $stmt->execute();

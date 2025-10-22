@@ -237,9 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="mb-0">Don't have an account? <a href="signup.php">Create one here</a></p>
         </div>
 
-        <div class="back-link">
-            <a href="../index.php"><i class="fas fa-arrow-left"></i> Back to Home</a>
-        </div>
+       
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

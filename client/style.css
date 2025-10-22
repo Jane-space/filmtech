@@ -114,31 +114,37 @@ body {
     padding: 0 20px;
 }
 
+/* Custom Carousel CSS Fixes */
 .brand-carousel {
     position: relative;
     width: 100%;
     max-width: 800px;
     margin: 0 auto;
-    overflow: hidden;
+    overflow: hidden; /* CRITICAL: Hides the slides that are off-screen */
     padding: 20px 0;
 }
 
 .carousel-container {
     display: flex;
-    transition: transform 0.5s ease-in-out;
-    
+    /* This transition is CORRECT and makes the slide smooth */
+    transition: transform 0.5s ease-in-out; 
 }
 
 .brand-slide {
+    /* CRITICAL: Ensures each slide takes exactly 100% of the visible area */
     min-width: 100%;
-    opacity: 0;
-    transition: opacity 0.5s ease-in-out;
+    flex-shrink: 0; /* Prevents slides from shrinking */
+    
+    /* REMOVE the opacity rules which are for fading, not sliding */
+    /* opacity: 0; */
+    /* transition: opacity 0.5s ease-in-out; */
+    
     text-align: center;
 }
 
-.brand-slide.active {
-    opacity: 1;
-}
+/* The .active class is NOT needed on the slide itself for sliding */
+/* .brand-slide.active { opacity: 1; } */
+
 
 .brand-logo {
     width: 100px;

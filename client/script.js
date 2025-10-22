@@ -238,39 +238,57 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
 });
 
-// Brand Carousel Functions
-let currentBrandSlide = 0;
+// Add a selector for the container
 const brandSlides = document.querySelectorAll('.brand-slide');
 const navDots = document.querySelectorAll('.nav-dot');
+// CRITICAL: New selector for the container
+const carouselContainer = document.querySelector('.carousel-container');
+
 
 function initializeBrandCarousel() {
-    // Auto-advance carousel every 6 seconds
+    // FIX: 1000ms (1 second) is too fast for a user. Changed to 6000ms (6 seconds).
     setInterval(() => {
+        // Use modulus to loop the slides (already correct)
         goToBrandSlide((currentBrandSlide + 1) % brandSlides.length);
-    }, 6000);
+    }, 6000); 
+    
+    // CRITICAL: Call goToBrandSlide(0) to ensure the first slide is positioned correctly 
+    // when the carousel loads, especially if slides don't have an initial 'active' class.
+    goToBrandSlide(0); 
 }
 
 function goToBrandSlide(slideIndex) {
-    // Remove active class from current slide and dot
-    if (brandSlides[currentBrandSlide]) {
-        brandSlides[currentBrandSlide].classList.remove('active');
-    }
+    // CRITICAL FIX: The element we transform is the container, not the individual slides.
+    const totalSlides = brandSlides.length;
+    
+    // Safety check
+    if (!carouselContainer || totalSlides === 0) return;
+
+    // --- Dot/Indicator Logic (Keep this) ---
+    // Remove active class from current dot
     if (navDots[currentBrandSlide]) {
         navDots[currentBrandSlide].classList.remove('active');
     }
     
-    // Update current slide index
-    currentBrandSlide = slideIndex;
+    // Update current slide index (loop back to 0 if we pass the last slide)
+    currentBrandSlide = slideIndex % totalSlides;
     
-    // Add active class to new slide and dot
-    if (brandSlides[currentBrandSlide]) {
-        brandSlides[currentBrandSlide].classList.add('active');
-    }
+    // Add active class to new dot
     if (navDots[currentBrandSlide]) {
         navDots[currentBrandSlide].classList.add('active');
     }
-}
 
+    // --- SLIDING LOGIC (The Core Addition) ---
+    // Calculate the distance to move the container. 
+    // If currentBrandSlide is 1, offset is -100% (moves the container left by one slide width)
+    const offset = -100 * currentBrandSlide;
+    
+    // CRITICAL: Apply the transform to the container element
+    carouselContainer.style.transform = `translateX(${offset}%)`;
+    
+    // You no longer need the brandSlides[currentBrandSlide].classList.add/remove('active')
+    // lines unless you are adding other styles (like shadow/border) to the active slide.
+}
 // Show Brand Page Function
 function showBrandPage(brand) {
     const laptopsData = brandLaptops[brand];
